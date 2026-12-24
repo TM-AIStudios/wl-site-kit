@@ -20,7 +20,13 @@ export function parseArgs(argv) {
     if (eq !== -1) {
       const key = arg.slice(2, eq);
       const val = arg.slice(eq + 1);
-      if (key === 'css' || key === 'copy' || key === 'html' || key === 'routes') {
+      if (
+        key === 'css' ||
+        key === 'copy' ||
+        key === 'html' ||
+        key === 'routes' ||
+        key === 'ready'
+      ) {
         const list = /** @type {string[]} */ (flags[key] ?? []);
         list.push(val);
         flags[key] = list;
@@ -31,7 +37,12 @@ export function parseArgs(argv) {
     }
     const key = arg.slice(2);
     const next = argv[i + 1];
-    const multi = key === 'css' || key === 'copy' || key === 'html' || key === 'routes';
+    const multi =
+      key === 'css' ||
+      key === 'copy' ||
+      key === 'html' ||
+      key === 'routes' ||
+      key === 'ready';
     if (next == null || next.startsWith('--')) {
       if (multi) {
         const list = /** @type {string[]} */ (flags[key] ?? []);

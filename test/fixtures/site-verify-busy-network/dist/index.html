@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Busy network fixture</title>
+  </head>
+  <body id="content">
+    <h1>OK</h1>
+    <div id="quote-form" hidden>placeholder</div>
+    <script>
+      setInterval(() => {
+        fetch('/api/keepalive?' + Date.now()).catch(() => {});
+      }, 80);
+      document.getElementById('quote-form').hidden = false;
+    </script>
+  </body>
+</html>

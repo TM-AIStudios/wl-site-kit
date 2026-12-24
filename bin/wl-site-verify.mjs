@@ -4,11 +4,16 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { parseArgs } from '../src/shared/parse-args.mjs';
+import {
+  buildReadySelectorList,
+  gotoAndWaitForReady,
+} from '../src/site-verify-ready.mjs';
 
 function usage() {
-  console.error(`Usage: wl-site-verify --dir <staticDir> [--build "<cmd>"] [--routes <paths...>] [--out <screenshotDir>] [--viewports desktop,mobile]
+  console.error(`Usage: wl-site-verify --dir <staticDir> [--build "<cmd>"] [--routes <paths...>] [--ready <selector>...] [--out <screenshotDir>] [--viewports desktop,mobile]
 
 Serves --dir on an ephemeral port, requests each route (default /), fails on non-200 or console/page errors.
+Playwright loads each route with domcontentloaded plus visible ready landmarks (--ready prepends defaults: #content, main, body).
 Screenshots require optional peer dependency "playwright".`);
 }
 
@@ -36,6 +41,9 @@ const viewportSpec =
   typeof flags.viewports === 'string'
     ? flags.viewports.split(',').map((s) => s.trim()).filter(Boolean)
     : ['desktop'];
+const readySelectors = buildReadySelectorList(
+  /** @type {string[] | undefined} */ (flags.ready),
+);
 
 const VIEWPORTS = {
   desktop: { width: 1280, height: 720 },
@@ -124,7 +132,7 @@ async function loadPlaywright() {
   }
 }
 
-async function verifyWithPlaywright(baseUrl, routes, screenshotDir) {
+async function verifyWithPlaywright(baseUrl, routes, screenshotDir, ready) {
   const chromium = await loadPlaywright();
   if (screenshotDir && !chromium) {
     console.error(
@@ -147,7 +155,9 @@ async function verifyWithPlaywright(baseUrl, routes, screenshotDir) {
         page.on('console', (msg) => {
           if (msg.type() === 'error') consoleErrors.push(msg.text());
         });
-        const response = await page.goto(url, { waitUntil: 'networkidle' });
+        const response = await gotoAndWaitForReady(page, url, {
+          readySelectors: ready,
+        });
         const status = response?.status() ?? 0;
         if (status !== 200) {
           console.error(`${url}: HTTP ${status} — Fix: ensure route builds and returns 200.`);
@@ -203,7 +213,7 @@ async function main() {
   const addr = server.address();
   if (!addr || typeof addr === 'string') throw new Error('No server address');
   const baseUrl = `http://127.0.0.1:${addr.port}`;
-  const ok = await verifyWithPlaywright(baseUrl, routes, outDir);
+  const ok = await verifyWithPlaywright(baseUrl, routes, outDir, readySelectors);
   await new Promise((res) => server.close(() => res()));
   if (!ok) process.exit(1);
 }
