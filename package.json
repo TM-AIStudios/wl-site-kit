@@ -45,6 +45,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "pretest": "playwright install chromium",
     "test": "node --test test/**/*.test.mjs",
     "test:consumer": "node test/consumer-smoke.mjs",
     "ci": "npm run typecheck && npm test && npm run test:consumer"
