@@ -1,6 +1,6 @@
 {
   "name": "@tm-aistudios/wl-site-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Generic verification, lint, and guard utilities for static sites",
   "type": "module",
   "license": "MIT",
@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "playwright": "^1.49.0",
     "typescript": "^5.7.2"
   },
   "engines": {
